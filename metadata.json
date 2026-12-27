@@ -1,0 +1,6 @@
+{
+  "name": "Steel Blade Barbershop",
+  "description": "Precision cuts, tailored fades, and hot-towel straight-razor shaves in Downtown Livermore, CA. Now open at 167 S P Street, Suite B.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
