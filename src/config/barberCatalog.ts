@@ -24,6 +24,7 @@ export interface BarberCatalogEntry {
   handle: string;
   instagramUrl: string;
   portraitUrl: string;
+  portraitMobileUrl?: string;
   portraitAlt: string;
   bio: string;
   specialty: string;
@@ -45,7 +46,8 @@ export const BARBER_CATALOG: [BarberCatalogEntry, BarberCatalogEntry] = [
     role: 'Owner & Master Barber',
     handle: '@ameetthebarber',
     instagramUrl: SHOP_LINKS.ameetInstagram,
-    portraitUrl: '/src/assets/images/ameet_portrait_hd_1798350635137.jpg',
+    portraitUrl: '/assets/opt/ameet.webp',
+    portraitMobileUrl: '/assets/opt/ameet-m.webp',
     portraitAlt:
       'High-resolution portrait of Ameet Singh cutting hair in a black Steel Blade Barbershop cap',
     bio: 'I grew up in Fairfield and earned my California barber license while graduating with a Business degree from SJSU. I have been cutting since 11th grade, focusing on structured silhouettes and consistent finishes.',
@@ -94,8 +96,8 @@ export const BARBER_CATALOG: [BarberCatalogEntry, BarberCatalogEntry] = [
     role: 'Licensed Barber',
     handle: '@joshtherippper',
     instagramUrl: SHOP_LINKS.joshInstagram,
-    portraitUrl:
-      '/assets/aistudio/1991FF81-1397-43CE-887B-77E8308AABD0_8b4f33a9.webp',
+    portraitUrl: '/assets/opt/josh.webp',
+    portraitMobileUrl: '/assets/opt/josh-m.webp',
     portraitAlt:
       'High-resolution portrait of Josh Moore, licensed barber at Steel Blade Barbershop in Livermore',
     bio: 'I was born and raised right here in Downtown Livermore with deep local roots and a relaxed chair presence. I specialize in modern textured cuts, longer scissor styles, and traditional hot-lather straight-razor shaves.',

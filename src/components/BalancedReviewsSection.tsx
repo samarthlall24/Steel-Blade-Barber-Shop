@@ -76,8 +76,10 @@ export function BalancedReviewsSection() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
-                        src={barber.portraitUrl}
+                        src={barber.portraitMobileUrl ?? barber.portraitUrl}
                         alt={barber.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-9 w-9 rounded-[2px] object-cover object-top shrink-0 border border-[#2A2D36]"
                       />
                       <div className="min-w-0">

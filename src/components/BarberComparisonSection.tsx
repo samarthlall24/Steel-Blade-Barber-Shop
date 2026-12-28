@@ -36,12 +36,19 @@ export function BarberComparisonSection() {
               <div className="relative aspect-square w-full bg-[#17191E] overflow-hidden shrink-0">
                 <img
                   src={barber.portraitUrl}
+                  srcSet={
+                    barber.portraitMobileUrl
+                      ? `${barber.portraitMobileUrl} 720w, ${barber.portraitUrl} 1200w`
+                      : undefined
+                  }
+                  sizes="(min-width: 768px) 50vw, 100vw"
                   alt={barber.portraitAlt}
-                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.02]"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top brightness-[1.04] contrast-[1.03] saturate-[1.04] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.02]"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#111216] via-[#111216]/45 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#111216] via-[#111216]/25 to-transparent"
                 />
               </div>
 

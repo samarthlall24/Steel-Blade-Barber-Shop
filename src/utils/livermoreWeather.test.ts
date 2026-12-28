@@ -17,7 +17,7 @@ test('computeTimeAtmosphere maps Livermore midday, twilight, and night accuratel
   const night = computeTimeAtmosphere(new Date('2026-12-27T06:45:00Z'));
   assert.equal(night.timePhase, 'night');
   assert.equal(night.dayMix, 0);
-  assert.ok(night.nightDarken >= 0.35);
+  assert.ok(night.nightDarken >= 0.2 && night.nightDarken <= 0.35);
 
   // Dec 26 2026: 5:05 PM PST (01:05 UTC next day) -> twilight transition
   const dusk = computeTimeAtmosphere(new Date('2026-12-27T01:05:00Z'));
@@ -53,7 +53,7 @@ test('resolveLivermoreWeather blends live cloud cover and precipitation accurate
   assert.equal(rainyDay.condition, 'rain');
   assert.ok(rainyDay.cloudIntensity >= 0.9);
   assert.ok(rainyDay.rainIntensity >= 0.78);
-  assert.ok(rainyDay.dayMix > 0.35 && rainyDay.dayMix < 0.7);
+  assert.ok(rainyDay.dayMix >= 0.75 && rainyDay.dayMix <= 0.9);
 
   // Clear night in Livermore
   const clearNight = resolveLivermoreWeather(
@@ -69,5 +69,5 @@ test('resolveLivermoreWeather blends live cloud cover and precipitation accurate
   assert.equal(clearNight.timePhase, 'night');
   assert.equal(clearNight.dayMix, 0);
   assert.equal(clearNight.rainIntensity, 0);
-  assert.ok(clearNight.nightDarken >= 0.35);
+  assert.ok(clearNight.nightDarken >= 0.2 && clearNight.nightDarken <= 0.35);
 });

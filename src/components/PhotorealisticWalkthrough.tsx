@@ -39,10 +39,10 @@ function createRainDrops(count: number): RainDrop[] {
     drops.push({
       x: ((i * 73.13) % 100) / 100,
       y: ((i * 37.91) % 100) / 100,
-      len: 14 + depth * 28,
-      speed: 0.72 + depth * 0.95,
-      width: 0.75 + depth * 0.75,
-      alpha: 0.16 + depth * 0.28,
+      len: 16 + depth * 32,
+      speed: 0.78 + depth * 0.98,
+      width: 1.0 + depth * 0.95,
+      alpha: 0.28 + depth * 0.38,
     });
   }
   return drops;
@@ -71,7 +71,7 @@ export function PhotorealisticWalkthrough({
   const imagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const dayImagesRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const weatherRef = useRef<LivermoreWeatherState>(getFallbackLivermoreWeather());
-  const rainDropsRef = useRef<RainDrop[]>(createRainDrops(110));
+  const rainDropsRef = useRef<RainDrop[]>(createRainDrops(132));
   const weatherClockRef = useRef(0);
   const lastFrameTimeRef = useRef(0);
 
@@ -118,10 +118,11 @@ export function PhotorealisticWalkthrough({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.fillStyle = '#090A0D';
+    ctx.fillStyle = '#0E1014';
     ctx.fillRect(0, 0, cw, ch);
 
     const p = progressRef.current;
+    const isPortrait = cw / Math.max(1, ch) < 0.92;
     const blendStates = computeFrameBlendStates(p, WALKTHROUGH_KEYFRAMES);
     const chairFactor = getChairBookingOpacity(p);
     const weather = weatherRef.current;
@@ -133,6 +134,7 @@ export function PhotorealisticWalkthrough({
     const py = currentParallaxRef.current.y * (parMult * 0.72);
 
     let drewAny = false;
+
     for (let i = 0; i < WALKTHROUGH_KEYFRAMES.length; i++) {
       const kf = WALKTHROUGH_KEYFRAMES[i];
       const state = blendStates[i];
@@ -141,18 +143,34 @@ export function PhotorealisticWalkthrough({
       const img = imagesRef.current.get(kf.id);
       if (!img || !img.complete || img.naturalWidth === 0) continue;
 
-      // Ensure slight margin so cursor parallax never uncovers dark frame edges
-      const safeScale = Math.max(state.scale, 1.035);
+      // Full-bleed cover render using native 9:16 images on portrait phones and 16:9 on desktop
+      const mobileGentleScale = isPortrait
+        ? Math.min(state.scale, 1.09)
+        : state.scale;
+      const safeScale = Math.max(mobileGentleScale, 1.025);
+      const effAnchorX =
+        isPortrait && kf.id === 'kf-walkway'
+          ? 0.96
+          : isPortrait && kf.id === 'kf-exterior'
+            ? 0.5
+            : kf.anchorX;
+      const effAnchorY =
+        isPortrait && kf.id === 'kf-exterior'
+          ? 0.5
+          : kf.anchorY;
+      const effPanX = isPortrait ? state.panX * 0.25 + px : state.panX + px;
+      const effPanY = isPortrait ? state.panY * 0.35 + py : state.panY + py;
+
       const rect = computeCoverDrawRect(
         cw,
         ch,
         img.naturalWidth,
         img.naturalHeight,
         safeScale,
-        state.panX + px,
-        state.panY + py,
-        kf.anchorX,
-        kf.anchorY
+        effPanX,
+        effPanY,
+        effAnchorX,
+        effAnchorY
       );
 
       // Base frame (twilight/night for exterior, real interior photo for inner stops)
@@ -169,35 +187,35 @@ export function PhotorealisticWalkthrough({
           ctx.drawImage(dayImg, rect.dx, rect.dy, rect.dw, rect.dh);
         }
 
-        // Deep night sky darkening (keeps warm interior window & glowing sign vivid)
+        // Rich night contrast while keeping warm interior window & glowing sign vivid
         if (weather.nightDarken > 0.01) {
           ctx.globalAlpha = extAlpha;
-          const nightSky = ctx.createLinearGradient(0, 0, 0, ch * 0.36);
-          nightSky.addColorStop(0, `rgba(4, 7, 16, ${weather.nightDarken * 0.85})`);
-          nightSky.addColorStop(1, 'rgba(4, 7, 16, 0)');
+          const nightSky = ctx.createLinearGradient(0, 0, 0, ch * 0.34);
+          nightSky.addColorStop(0, `rgba(6, 10, 22, ${weather.nightDarken * 0.52})`);
+          nightSky.addColorStop(1, 'rgba(6, 10, 22, 0)');
           ctx.fillStyle = nightSky;
-          ctx.fillRect(0, 0, cw, ch * 0.36);
+          ctx.fillRect(0, 0, cw, ch * 0.34);
 
-          ctx.fillStyle = `rgba(6, 9, 20, ${weather.nightDarken * 0.22})`;
+          ctx.fillStyle = `rgba(6, 10, 22, ${weather.nightDarken * 0.1})`;
           ctx.fillRect(0, 0, cw, ch);
         }
 
-        // Cloudy / overcast / storm sky mood + slow-drifting subtle cloud veil
+        // Bright, airy sky cloud wash + soft drifting wisps (never muddy or dim)
         if (weather.cloudIntensity > 0.05 || weather.stormDarken > 0.01) {
           ctx.globalAlpha = extAlpha;
           const dayCloud = weather.dayMix;
-          const skyR = Math.round(28 + dayCloud * 118);
-          const skyG = Math.round(33 + dayCloud * 124);
-          const skyB = Math.round(44 + dayCloud * 126);
+          const skyR = Math.round(92 + dayCloud * 116);
+          const skyG = Math.round(108 + dayCloud * 114);
+          const skyB = Math.round(132 + dayCloud * 102);
           const overcastAlpha =
-            weather.cloudIntensity * (0.28 + 0.2 * dayCloud) + weather.stormDarken * 0.5;
+            weather.cloudIntensity * (0.1 + 0.08 * dayCloud) + weather.stormDarken * 0.22;
 
-          const skyWash = ctx.createLinearGradient(0, 0, 0, ch * 0.42);
-          skyWash.addColorStop(0, `rgba(${skyR}, ${skyG}, ${skyB}, ${Math.min(0.68, overcastAlpha)})`);
-          skyWash.addColorStop(0.55, `rgba(${skyR}, ${skyG}, ${skyB}, ${Math.min(0.32, overcastAlpha * 0.48)})`);
+          const skyWash = ctx.createLinearGradient(0, 0, 0, ch * 0.36);
+          skyWash.addColorStop(0, `rgba(${skyR}, ${skyG}, ${skyB}, ${Math.min(0.32, overcastAlpha)})`);
+          skyWash.addColorStop(0.6, `rgba(${skyR}, ${skyG}, ${skyB}, ${Math.min(0.14, overcastAlpha * 0.42)})`);
           skyWash.addColorStop(1, `rgba(${skyR}, ${skyG}, ${skyB}, 0)`);
           ctx.fillStyle = skyWash;
-          ctx.fillRect(0, 0, cw, ch * 0.42);
+          ctx.fillRect(0, 0, cw, ch * 0.36);
 
           // Soft drifting cloud wisps across the upper sky band
           for (let c = 0; c < 4; c++) {
@@ -205,12 +223,12 @@ export function PhotorealisticWalkthrough({
             const cx = drift * cw;
             const cy = ch * (0.03 + (c % 2) * 0.055);
             const rx = cw * (0.2 + (c % 3) * 0.06);
-            const ry = ch * 0.085;
+            const ry = ch * 0.08;
             const cloudGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx);
-            const cAlpha = weather.cloudIntensity * (0.14 + dayCloud * 0.14);
-            const cr = Math.round(135 + dayCloud * 90);
-            const cg = Math.round(145 + dayCloud * 86);
-            const cb = Math.round(160 + dayCloud * 76);
+            const cAlpha = weather.cloudIntensity * (0.1 + dayCloud * 0.12);
+            const cr = Math.round(190 + dayCloud * 56);
+            const cg = Math.round(200 + dayCloud * 48);
+            const cb = Math.round(215 + dayCloud * 36);
             cloudGrad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${cAlpha})`);
             cloudGrad.addColorStop(1, `rgba(${cr}, ${cg}, ${cb}, 0)`);
             ctx.save();
@@ -223,47 +241,45 @@ export function PhotorealisticWalkthrough({
           }
         }
 
-        // Fog / marine layer soft horizon mist
+        // Light, clean mist haze for fog conditions
         if (weather.fogIntensity > 0.05) {
           ctx.globalAlpha = extAlpha;
           const mistGrad = ctx.createLinearGradient(0, 0, 0, ch);
-          const fAlpha = weather.fogIntensity * 0.34;
-          mistGrad.addColorStop(0, `rgba(176, 186, 198, ${fAlpha * 0.9})`);
-          mistGrad.addColorStop(0.35, `rgba(165, 174, 184, ${fAlpha * 0.55})`);
-          mistGrad.addColorStop(0.75, `rgba(155, 165, 176, ${fAlpha * 0.35})`);
-          mistGrad.addColorStop(1, `rgba(130, 140, 152, ${fAlpha * 0.48})`);
+          const fAlpha = weather.fogIntensity * 0.16;
+          mistGrad.addColorStop(0, `rgba(215, 224, 236, ${fAlpha * 0.9})`);
+          mistGrad.addColorStop(0.5, `rgba(205, 214, 226, ${fAlpha * 0.45})`);
+          mistGrad.addColorStop(1, `rgba(190, 200, 214, ${fAlpha * 0.25})`);
           ctx.fillStyle = mistGrad;
           ctx.fillRect(0, 0, cw, ch);
         }
 
-        // Subtle wet-pavement glow + crisp cinematic rain streaks
+        // Warm glowing sidewalk reflection + crisp, vivid falling rain streaks that pop
         if (weather.rainIntensity > 0.05) {
           ctx.globalAlpha = extAlpha;
-          // Wet sidewalk darkening & warm window reflection pool
-          const wetShade = ctx.createLinearGradient(0, ch * 0.78, 0, ch);
+          const wetShade = ctx.createLinearGradient(0, ch * 0.82, 0, ch);
           wetShade.addColorStop(0, 'rgba(10, 14, 22, 0)');
-          wetShade.addColorStop(1, `rgba(8, 12, 20, ${0.26 * weather.rainIntensity})`);
+          wetShade.addColorStop(1, `rgba(10, 14, 22, ${0.1 * weather.rainIntensity})`);
           ctx.fillStyle = wetShade;
-          ctx.fillRect(0, ch * 0.78, cw, ch * 0.22);
+          ctx.fillRect(0, ch * 0.82, cw, ch * 0.18);
 
           const warmPool = ctx.createRadialGradient(
-            cw * 0.53,
-            ch * 0.9,
+            cw * 0.52,
+            ch * 0.88,
             10,
-            cw * 0.53,
-            ch * 0.9,
-            cw * 0.24
+            cw * 0.52,
+            ch * 0.88,
+            cw * 0.28
           );
-          warmPool.addColorStop(0, `rgba(240, 196, 120, ${0.18 * weather.rainIntensity})`);
-          warmPool.addColorStop(1, 'rgba(240, 196, 120, 0)');
+          warmPool.addColorStop(0, `rgba(255, 214, 138, ${0.28 * weather.rainIntensity})`);
+          warmPool.addColorStop(1, 'rgba(255, 214, 138, 0)');
           ctx.fillStyle = warmPool;
-          ctx.fillRect(cw * 0.25, ch * 0.76, cw * 0.56, ch * 0.24);
+          ctx.fillRect(cw * 0.22, ch * 0.72, cw * 0.6, ch * 0.28);
 
-          // Falling diagonal rain streaks
+          // Crisp luminous falling diagonal rain streaks
           const activeDrops = Math.round(rainDropsRef.current.length * Math.min(1, weather.rainIntensity));
-          ctx.strokeStyle = weather.dayMix > 0.5
-            ? 'rgba(225, 236, 250, 0.5)'
-            : 'rgba(195, 214, 240, 0.46)';
+          ctx.strokeStyle = weather.dayMix > 0.45
+            ? 'rgba(255, 255, 255, 0.78)'
+            : 'rgba(222, 238, 255, 0.72)';
           ctx.lineCap = 'round';
 
           const slantX = -0.17;
@@ -286,35 +302,38 @@ export function PhotorealisticWalkthrough({
     ctx.globalAlpha = 1;
 
     if (drewAny) {
-      // Soft matte vignette for editorial depth
+      // Very gentle edge vignette so rooms & storefront stay bright, open, and vibrant
       const vignette = ctx.createRadialGradient(
         cw * 0.5,
         ch * 0.48,
-        Math.min(cw, ch) * 0.28,
+        Math.min(cw, ch) * 0.36,
         cw * 0.5,
         ch * 0.5,
-        Math.max(cw, ch) * 0.74
+        Math.max(cw, ch) * 0.8
       );
       vignette.addColorStop(0, 'rgba(9, 10, 13, 0)');
-      vignette.addColorStop(1, 'rgba(7, 8, 10, 0.42)');
+      vignette.addColorStop(1, 'rgba(7, 8, 10, 0.14)');
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Soft lower reading gradient for clean slide captions & opening announcement
-      const captionScrim = ctx.createLinearGradient(0, ch * 0.58, 0, ch);
+      // Clean compact lower scrim strictly behind white caption text (extra clarity on bright hero sidewalk)
+      const captionScrim = ctx.createLinearGradient(0, ch * 0.68, 0, ch);
       captionScrim.addColorStop(0, 'rgba(7, 8, 10, 0)');
-      captionScrim.addColorStop(1, `rgba(7, 8, 10, ${0.68 + 0.16 * getOpeningHeroOpacity(p)})`);
+      captionScrim.addColorStop(
+        1,
+        `rgba(7, 8, 10, ${0.44 + 0.24 * getOpeningHeroOpacity(p)})`
+      );
       ctx.fillStyle = captionScrim;
-      ctx.fillRect(0, ch * 0.58, cw, ch * 0.42);
+      ctx.fillRect(0, ch * 0.68, cw, ch * 0.32);
 
       // Seamless blend into the matte-black barber comparison section as you reach the bottom
       const tailFade = Math.max(0, (p - 0.965) / 0.035);
       if (tailFade > 0.001) {
-        const bottomBlend = ctx.createLinearGradient(0, ch * 0.72, 0, ch);
+        const bottomBlend = ctx.createLinearGradient(0, ch * 0.74, 0, ch);
         bottomBlend.addColorStop(0, 'rgba(10, 11, 13, 0)');
-        bottomBlend.addColorStop(1, `rgba(10, 11, 13, ${0.9 * tailFade})`);
+        bottomBlend.addColorStop(1, `rgba(10, 11, 13, ${0.88 * tailFade})`);
         ctx.fillStyle = bottomBlend;
-        ctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
+        ctx.fillRect(0, ch * 0.74, cw, ch * 0.26);
       }
     }
   };
@@ -337,47 +356,64 @@ export function PhotorealisticWalkthrough({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Preload all 6 high-resolution real-shop keyframes (plus matching daytime exterior)
+  // Preload all 6 high-resolution compressed WebP keyframes (native 9:16 mobile / 16:9 desktop)
   useEffect(() => {
     let active = true;
+    const isPhonePortrait = () =>
+      window.innerWidth <= 768 && window.innerWidth / Math.max(1, window.innerHeight) < 0.92;
+    let loadedTier: 'mobile' | 'desktop' = isPhonePortrait() ? 'mobile' : 'desktop';
 
-    WALKTHROUGH_KEYFRAMES.forEach((kf) => {
-      const img = new Image();
-      img.decoding = 'async';
+    const loadTier = (tier: 'mobile' | 'desktop') => {
+      const useMob = tier === 'mobile';
+      WALKTHROUGH_KEYFRAMES.forEach((kf) => {
+        const chosenSrc = useMob && kf.mobileSrc ? kf.mobileSrc : kf.src;
+        const img = new Image();
+        img.decoding = 'async';
 
-      const handleLoad = () => {
-        if (!active) return;
-        imagesRef.current.set(kf.id, img);
-        setLoadedCount((n) => n + 1);
-        renderCanvas();
-      };
-
-      let triedFallback = false;
-      img.onerror = () => {
-        if (!active) return;
-        if (!triedFallback && kf.fallbackSrc) {
-          triedFallback = true;
-          img.src = kf.fallbackSrc;
-        }
-      };
-
-      img.onload = handleLoad;
-      img.src = kf.src;
-
-      if (kf.daySrc) {
-        const dayImg = new Image();
-        dayImg.decoding = 'async';
-        dayImg.onload = () => {
+        const handleLoad = () => {
           if (!active) return;
-          dayImagesRef.current.set(kf.id, dayImg);
+          imagesRef.current.set(kf.id, img);
           setLoadedCount((n) => n + 1);
           renderCanvas();
         };
-        dayImg.src = kf.daySrc;
-      }
-    });
 
-    const onResize = () => renderCanvas();
+        let triedFallback = false;
+        img.onerror = () => {
+          if (!active) return;
+          if (!triedFallback && kf.fallbackSrc && kf.fallbackSrc !== chosenSrc) {
+            triedFallback = true;
+            img.src = kf.fallbackSrc;
+          }
+        };
+
+        img.onload = handleLoad;
+        img.src = chosenSrc;
+
+        const chosenDaySrc = useMob && kf.mobileDaySrc ? kf.mobileDaySrc : kf.daySrc;
+        if (chosenDaySrc) {
+          const dayImg = new Image();
+          dayImg.decoding = 'async';
+          dayImg.onload = () => {
+            if (!active) return;
+            dayImagesRef.current.set(kf.id, dayImg);
+            setLoadedCount((n) => n + 1);
+            renderCanvas();
+          };
+          dayImg.src = chosenDaySrc;
+        }
+      });
+    };
+
+    loadTier(loadedTier);
+
+    const onResize = () => {
+      const desiredTier: 'mobile' | 'desktop' = isPhonePortrait() ? 'mobile' : 'desktop';
+      if (desiredTier !== loadedTier) {
+        loadedTier = desiredTier;
+        loadTier(desiredTier);
+      }
+      renderCanvas();
+    };
     window.addEventListener('resize', onResize, { passive: true });
     return () => {
       active = false;
@@ -579,7 +615,7 @@ export function PhotorealisticWalkthrough({
       >
         <canvas
           ref={canvasRef}
-          className={`absolute inset-0 h-full w-full block transition-opacity duration-500 ${
+          className={`absolute inset-0 h-full w-full block brightness-[1.06] contrast-[1.04] saturate-[1.06] transition-opacity duration-500 ${
             useVideo && videoReady
               ? 'opacity-0 pointer-events-none'
               : 'opacity-100'
@@ -642,7 +678,7 @@ export function PhotorealisticWalkthrough({
           aria-live="polite"
           className="pointer-events-none absolute inset-x-0 bottom-8 sm:bottom-10 z-20 flex justify-center px-6"
         >
-          <div className="relative h-11 w-full max-w-xl flex items-end justify-center">
+          <div className="relative h-12 sm:h-11 w-full max-w-xl flex items-end justify-center">
             {WALKTHROUGH_STOPS.slice(1).map((stop, sliceIdx) => {
               const blend = frameBlends[sliceIdx + 1];
               const op = blend ? Math.max(0, Math.min(1, blend.opacity)) : 0;
@@ -654,7 +690,7 @@ export function PhotorealisticWalkthrough({
                     opacity: op,
                     transform: `translate3d(0, ${(1 - op) * 8}px, 0)`,
                   }}
-                  className="absolute inset-x-0 bottom-0 text-center font-sans text-xs sm:text-[15px] font-normal leading-snug tracking-[0.015em] text-[#F5F4F0] drop-shadow-[0_2px_12px_rgba(0,0,0,0.92)]"
+                  className="absolute inset-x-0 bottom-0 text-center font-sans text-[13px] sm:text-[15px] font-medium sm:font-normal leading-snug tracking-[0.015em] text-[#FFFFFF] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
                 >
                   {stop.subtitle}
                 </p>
@@ -663,7 +699,7 @@ export function PhotorealisticWalkthrough({
           </div>
         </div>
 
-        {/* Final seated barber chair POV: single crisp CTA inside the glowing white LED mirror */}
+        {/* Final seated barber chair POV: single crisp CTA centered inside the glowing white LED mirror */}
         <div
           aria-hidden={chairOpacity <= 0.04}
           style={{
@@ -671,7 +707,7 @@ export function PhotorealisticWalkthrough({
             transform: `translate3d(-50%, -50%, 0) scale(${0.95 + chairOpacity * 0.05})`,
             pointerEvents: chairOpacity > 0.35 ? 'auto' : 'none',
           }}
-          className="absolute left-1/2 top-[29%] sm:top-[28%] z-30 flex flex-col items-center text-center px-6 w-[min(86vw,290px)]"
+          className="absolute left-1/2 top-[44%] sm:top-[28%] z-30 flex flex-col items-center text-center px-6 w-[min(86vw,290px)]"
         >
           <img
             src={ASSETS.logo}
@@ -682,7 +718,7 @@ export function PhotorealisticWalkthrough({
           <button
             type="button"
             onClick={onScrollToBarbers}
-            className="spring-press inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-[2px] bg-[#F3F1EC] text-[#0A0B0D] font-display font-bold uppercase tracking-[0.08em] text-lg hover:bg-[#FFFFFF] cursor-pointer shadow-[0_14px_38px_rgba(0,0,0,0.65)]"
+            className="spring-press inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-3 sm:py-3.5 rounded-[2px] bg-[#F3F1EC] text-[#0A0B0D] font-display font-bold uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[15px] sm:text-lg hover:bg-[#FFFFFF] cursor-pointer shadow-[0_14px_38px_rgba(0,0,0,0.65)] whitespace-nowrap"
           >
             <span>Book Your Chair</span>
             <ArrowDown className="w-4 h-4" />

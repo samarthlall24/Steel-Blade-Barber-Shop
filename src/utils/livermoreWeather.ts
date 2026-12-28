@@ -100,8 +100,8 @@ export function computeTimeAtmosphere(
   } else {
     timePhase = 'night';
     dayMix = 0;
-    // Deepest night contrast away from dusk/dawn edges
-    nightDarken = 0.42;
+    // Rich night contrast while keeping the storefront clearly lit and inviting
+    nightDarken = 0.24;
   }
 
   // Respect live Open-Meteo is_day flag when clock edge differs slightly
@@ -244,8 +244,8 @@ export function resolveLivermoreWeather(
   }
 
   const time = computeTimeAtmosphere(now, current.is_day);
-  // Overcast & rainy daytime subtly reduces harsh sunlit brightness while preserving day palette
-  const weatherDayDamp = Math.max(0.42, 1 - cloudIntensity * 0.28 - rainIntensity * 0.25);
+  // Overcast & rainy daytime stays bright, crisp, and vibrant so the storefront pops
+  const weatherDayDamp = Math.max(0.78, 1 - cloudIntensity * 0.12 - rainIntensity * 0.08);
 
   return {
     condition,

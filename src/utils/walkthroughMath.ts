@@ -164,3 +164,36 @@ export function computeCoverDrawRect(
   const dy = (canvasH - dh) * anchorY + panY * canvasH;
   return { dx, dy, dw, dh };
 }
+
+/**
+ * Computes a crisp full-width (contain-fit) draw rect centered at `verticalCenterRatio`
+ * so wide landscape interior shots show every key subject on portrait phones
+ * (all 6 chairs, full TV wall, couch + bench, mural + twin wash chairs) without cropping.
+ */
+export function computeContainFrameRect(
+  canvasW: number,
+  canvasH: number,
+  imgW: number,
+  imgH: number,
+  scale: number = 1,
+  horizontalPadPx: number = 0,
+  verticalCenterRatio: number = 0.46
+): { dx: number; dy: number; dw: number; dh: number } {
+  const availW = Math.max(1, canvasW - horizontalPadPx * 2);
+  const availH = Math.max(1, canvasH * 0.72);
+  const imgRatio = imgW / Math.max(1, imgH);
+
+  let baseW = availW;
+  let baseH = baseW / imgRatio;
+  if (baseH > availH) {
+    baseH = availH;
+    baseW = baseH * imgRatio;
+  }
+
+  const dw = baseW * scale;
+  const dh = baseH * scale;
+  const dx = (canvasW - dw) * 0.5;
+  const dy = canvasH * verticalCenterRatio - dh * 0.5;
+  return { dx, dy, dw, dh };
+}
+

@@ -9,6 +9,7 @@ import {
   computeCatalogEstimate,
 } from '../config/barberCatalog';
 import {
+  computeContainFrameRect,
   computeCoverDrawRect,
   computeFrameBlendStates,
   computeSettleTargetProgress,
@@ -96,6 +97,14 @@ test('computeCoverDrawRect always covers full canvas dimensions with zero black 
   assert.ok(rect.dh >= 900);
   assert.ok(rect.dx <= 0);
   assert.ok(rect.dy <= 0);
+});
+
+test('computeContainFrameRect preserves full horizontal scene width on portrait phones', () => {
+  const rect = computeContainFrameRect(390, 844, 1440, 804, 1.0, 0, 0.45);
+  assert.equal(Math.round(rect.dw), 390);
+  assert.equal(Math.round(rect.dx), 0);
+  assert.ok(rect.dh > 210 && rect.dh < 225);
+  assert.ok(rect.dy > 200 && rect.dy + rect.dh < 600);
 });
 
 test('BARBER_CATALOG matches exact verified menus for Ameet (4 services) and Josh (8 services)', () => {

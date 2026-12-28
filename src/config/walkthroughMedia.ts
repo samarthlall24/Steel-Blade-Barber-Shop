@@ -28,10 +28,14 @@ export interface WalkthroughStop {
 
 export interface WalkthroughKeyframe {
   id: string;
-  /** Primary high-res upscaled image URL */
+  /** Primary high-res upscaled WebP image URL (desktop/tablet 1920px wide) */
   src: string;
+  /** Lightweight high-res WebP image URL (phones 1440px wide) */
+  mobileSrc?: string;
   /** Optional matching bright-daylight frame for live time-of-day blending */
   daySrc?: string;
+  /** Optional lightweight bright-daylight frame for phones */
+  mobileDaySrc?: string;
   /** Safe fallback image pointing directly to original attached asset */
   fallbackSrc?: string;
   alt: string;
@@ -120,9 +124,11 @@ export const WALKTHROUGH_STOPS: WalkthroughStop[] = [
 export const WALKTHROUGH_KEYFRAMES: WalkthroughKeyframe[] = [
   {
     id: 'kf-exterior',
-    src: '/src/assets/images/sb_cover_twilight_tv_1798358903037.jpg',
-    daySrc: '/src/assets/images/sb_cover_day_tv_1798358929208.jpg',
-    fallbackSrc: '/src/assets/images/sb_cover_twilight_v2_1798354109686.jpg',
+    src: '/assets/opt/cover-twilight.webp',
+    mobileSrc: '/assets/opt/cover-twilight-m.webp',
+    daySrc: '/assets/opt/cover-day.webp',
+    mobileDaySrc: '/assets/opt/cover-day-m.webp',
+    fallbackSrc: '/assets/opt/cover-twilight-m.webp',
     alt: 'Steel Blade Barbershop Unit 167 B storefront pushing toward the right-side glass entrance door',
     range: [0.0, 0.18],
     scaleFrom: 1.075,
@@ -137,8 +143,9 @@ export const WALKTHROUGH_KEYFRAMES: WalkthroughKeyframe[] = [
   },
   {
     id: 'kf-floor',
-    src: '/src/assets/images/sb_floor_steelblade_tv_1798358903143.jpg',
-    fallbackSrc: '/src/assets/images/sb_04_barber_floor_1798343970627.jpg',
+    src: '/assets/opt/floor.webp',
+    mobileSrc: '/assets/opt/floor-m.webp',
+    fallbackSrc: '/assets/opt/floor-m.webp',
     alt: 'Inside Steel Blade Barbershop looking front-to-back across 6 LED-mirror stations, modern recessed LED ceiling lighting, Steel Blade glitch logo TV with matching mirror reflections, and open left walkway',
     range: [0.18, 0.36],
     scaleFrom: 1.02,
@@ -153,7 +160,8 @@ export const WALKTHROUGH_KEYFRAMES: WalkthroughKeyframe[] = [
   },
   {
     id: 'kf-waiting',
-    src: '/src/assets/images/sb_03_waiting_lounge_1798343942487.jpg',
+    src: '/assets/opt/waiting.webp',
+    mobileSrc: '/assets/opt/waiting-m.webp',
     fallbackSrc: '/assets/aistudio/image_b01d5acc.png',
     alt: 'Front-left waiting lounge with brown leather sofa, black cushioned bench, and live-edge wood coffee tables',
     range: [0.36, 0.54],
@@ -169,8 +177,9 @@ export const WALKTHROUGH_KEYFRAMES: WalkthroughKeyframe[] = [
   },
   {
     id: 'kf-walkway',
-    src: '/src/assets/images/sb_walkway_steelblade_tv_1798358900232.jpg',
-    fallbackSrc: '/src/assets/images/sb_04b_walkway_reveal_1798344000159.jpg',
+    src: '/assets/opt/walkway.webp',
+    mobileSrc: '/assets/opt/walkway-m.webp',
+    fallbackSrc: '/assets/opt/walkway-m.webp',
     alt: 'Open left-side walkway gliding straight past the half-width TV wall displaying the Steel Blade glitch logo into the dark walnut wash area',
     range: [0.54, 0.69],
     scaleFrom: 1.02,
@@ -185,7 +194,8 @@ export const WALKTHROUGH_KEYFRAMES: WalkthroughKeyframe[] = [
   },
   {
     id: 'kf-wash',
-    src: '/src/assets/images/sb_05_wash_area_clean_1798343997166.jpg',
+    src: '/assets/opt/wash.webp',
+    mobileSrc: '/assets/opt/wash-m.webp',
     fallbackSrc: '/assets/aistudio/image_89ec4d1e.png',
     alt: 'Dark walnut-floor back wash area with black-and-white mural wall, twin shampoo chairs, and white restroom door',
     range: [0.69, 0.85],
@@ -201,7 +211,9 @@ export const WALKTHROUGH_KEYFRAMES: WalkthroughKeyframe[] = [
   },
   {
     id: 'kf-chair-pov',
-    src: '/src/assets/images/sb_06_chair_pov_1798343967828.jpg',
+    src: '/assets/opt/chair-pov.webp',
+    mobileSrc: '/assets/opt/chair-pov-m.webp',
+    fallbackSrc: '/assets/opt/chair-pov-m.webp',
     alt: 'Seated barber chair POV looking straight at the matte-black rolling tool-chest workstation and glowing white LED mirror',
     range: [0.85, 1.0],
     scaleFrom: 1.07,

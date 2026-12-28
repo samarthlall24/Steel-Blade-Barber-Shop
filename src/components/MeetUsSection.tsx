@@ -18,13 +18,17 @@ export function MeetUsSection() {
           <div className="lg:col-span-6">
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[3px] border border-[#23252C] bg-[#16181D]">
               <img
-                src="/src/assets/images/sb_cover_twilight_tv_1798358903037.jpg"
+                src="/assets/opt/cover-twilight.webp"
+                srcSet="/assets/opt/cover-twilight-m.webp 1440w, /assets/opt/cover-twilight.webp 1920w"
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt="Steel Blade Barbershop storefront at 167 S P Street, Suite B in Downtown Livermore"
-                className="h-full w-full object-cover object-center"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-center brightness-[1.08] contrast-[1.05] saturate-[1.08]"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0B0D]/75 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0B0D]/45 via-transparent to-transparent"
               />
               <img
                 src={ASSETS.logo}

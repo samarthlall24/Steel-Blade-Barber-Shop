@@ -34,9 +34,9 @@ export interface BarberProfile {
 }
 
 export const ASSETS = {
-  logo: '/assets/aistudio/image_91137f67.png',
-  ameetPortrait: '/assets/aistudio/348s_c10c138d.jpg',
-  joshPortrait: '/assets/aistudio/1991FF81-1397-43CE-887B-77E8308AABD0_8b4f33a9.webp',
+  logo: '/assets/opt/logo.webp',
+  ameetPortrait: '/assets/opt/ameet.webp',
+  joshPortrait: '/assets/opt/josh.webp',
   tourExterior: '/assets/aistudio/image_510484cc.png',
   tourShopFloor: '/assets/aistudio/image_b7e8bf47.png',
   tourTurn180: '/assets/aistudio/image_b01d5acc.png',
