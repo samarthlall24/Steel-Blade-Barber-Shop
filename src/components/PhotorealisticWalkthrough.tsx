@@ -144,12 +144,17 @@ export function PhotorealisticWalkthrough({
       if (!img || !img.complete || img.naturalWidth === 0) continue;
 
       // Full-bleed cover render using native 9:16 images on portrait phones and 16:9 on desktop
+      const isNarrowPhone = isPortrait && cw < 640;
       const mobileGentleScale = isPortrait
-        ? Math.min(state.scale, kf.id === 'kf-walkway' ? 1.04 : 1.09)
+        ? kf.id === 'kf-exterior'
+          ? isNarrowPhone
+            ? Math.min(1.21 + Math.max(0, state.scale - 1.3) * 0.32, 1.31)
+            : Math.min(1.26 + Math.max(0, state.scale - 1.3) * 0.32, 1.36)
+          : Math.min(state.scale, kf.id === 'kf-walkway' ? 1.04 : 1.09)
         : state.scale;
       const safeScale =
         kf.id === 'kf-exterior'
-          ? Math.max(mobileGentleScale, 1.0)
+          ? Math.max(mobileGentleScale, isPortrait ? (isNarrowPhone ? 1.21 : 1.26) : 1.3)
           : Math.max(mobileGentleScale, 1.025);
       const effAnchorX =
         isPortrait && kf.id === 'kf-walkway'
@@ -159,7 +164,7 @@ export function PhotorealisticWalkthrough({
             : kf.anchorX;
       const effAnchorY =
         isPortrait && kf.id === 'kf-exterior'
-          ? 0.5
+          ? 0.48
           : kf.anchorY;
       const effPanX = isPortrait ? state.panX * 0.25 + px : state.panX + px;
       const effPanY = isPortrait ? state.panY * 0.35 + py : state.panY + py;
